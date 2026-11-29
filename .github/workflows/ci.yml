@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { sdk: '10.0.x', quality: 'ga', tfm: 'net10.0', advisory: false }
-          - { sdk: '11.0.x', quality: 'ga', tfm: 'net11.0', advisory: false }
-          - { sdk: '12.0.x', quality: 'preview', tfm: 'net12.0', advisory: true }
+          - { sdk: '10.0.x', quality: 'ga', tfm: 'net10.0', advisory: false, extra: '' }
+          - { sdk: '11.0.x', quality: 'ga', tfm: 'net11.0', advisory: false, extra: '' }
+          - { sdk: '12.0.x', quality: 'preview', tfm: 'net12.0', advisory: true, extra: '-p:IncludeNet12=true' }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,16 +30,16 @@ jobs:
           dotnet-version: ${{ matrix.sdk }}
           dotnet-quality: ${{ matrix.quality }}
 
-      # The pinned SDK in global.json is the .NET 11 build. Other matrix rows build with the installed SDK.
+      # global.json pins the .NET 11 SDK. The .NET 10 row builds with the installed .NET 10 SDK.
       - name: Remove the SDK pin for non-11 rows
         if: matrix.tfm != 'net11.0'
         run: rm -f global.json
 
       - name: Build
-        run: dotnet build Cdax.Status.slnx -c Release -p:TargetFramework=${{ matrix.tfm }}
+        run: dotnet build Cdax.Status.slnx -c Release -p:TargetFrameworks=${{ matrix.tfm }} ${{ matrix.extra }}
 
       - name: Test
-        run: dotnet test tests/Cdax.Status.Tests -c Release -p:TargetFramework=${{ matrix.tfm }}
+        run: dotnet test tests/Cdax.Status.Tests -c Release -p:TargetFrameworks=${{ matrix.tfm }} ${{ matrix.extra }}
 
       - name: Format check (.NET 11 row only)
         if: matrix.tfm == 'net11.0'
