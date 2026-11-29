@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- A consumer outside any host: references only the library's package surface (doc 85 rule P-06). -->
+    <ProjectReference Include="..\..\src\Module.Status\Module.Status.csproj" />
+  </ItemGroup>
+</Project>

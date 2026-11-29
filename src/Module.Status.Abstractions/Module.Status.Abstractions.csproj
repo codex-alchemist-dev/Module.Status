@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>Module.Status.Abstractions</PackageId>
+    <Description>Contracts for the Module.Status health and status view: health checks, summaries, queue depths and source ports. No dependencies.</Description>
+  </PropertyGroup>
+</Project>
