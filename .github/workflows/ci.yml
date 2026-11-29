@@ -30,10 +30,10 @@ jobs:
           dotnet-version: ${{ matrix.sdk }}
           dotnet-quality: ${{ matrix.quality }}
 
-      # global.json pins the .NET 11 SDK. The .NET 10 row builds with the installed .NET 10 SDK.
-      - name: Remove the SDK pin for non-11 rows
+      # global.json pins the .NET 11 SDK. Other rows keep only its test runner setting, so they use the installed SDK.
+      - name: Drop the SDK pin for non-11 rows (keep the test runner)
         if: matrix.tfm != 'net11.0'
-        run: rm -f global.json
+        run: printf '{\n  "test": {\n    "runner": "Microsoft.Testing.Platform"\n  }\n}\n' > global.json
 
       - name: Build
         run: dotnet build Cdax.Status.slnx -c Release -p:TargetFrameworks=${{ matrix.tfm }} ${{ matrix.extra }}
