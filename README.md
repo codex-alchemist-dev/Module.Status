@@ -1,42 +1,90 @@
 # Module.Status
 
-Repository `codex-alchemist-dev/Module.Status`. Namespace and packages: `Cdax.Status`.
+Health and status vocabulary for .NET hosts: named health checks, one overall state, a staleness rule, queue depths, and a plain-text status view. Part of the CDAX shared libraries (`Cdax.*` namespaces). No providers: a host supplies its own data sources.
 
-Health and status vocabulary for .NET 11 hosts: named health checks, one overall state, queue depths, and a plain-text status view. Extracted from Bazaar (`codex-alchemist-dev/Bazaar`, `src/Bazaar.Server.WebAdmin.Abstractions`, `src/Bazaar.Server.Host/Composition/HostAdminStatusSource.cs`, `src/Bazaar.StatusTui`).
+- Targets: .NET 10 (LTS) and .NET 11 (stable). .NET 12 (preview) is built when the preview SDK is present (`IncludeNet12=true`), as an advisory CI job. The repository `global.json` pins the .NET 11 SDK.
+- Dependencies: none. The library uses only the .NET base library.
+- Licence: AGPL-3.0-only (see `LICENSE`). Copyright The Bazaar Authors.
 
-Licence: AGPL-3.0-only, copyright The Bazaar Authors (module exception applies to the public module API).
+## Packages
 
-## Projects
+| Package | Contents |
+|---|---|
+| `Cdax.Status.Abstractions` | Contracts: `HealthState`, `HealthCheck`, `HealthSummary`, `QueueDepth`, `StatusView`, `IHealthSource`, `IQueueDepthSource` |
+| `Cdax.Status` | Logic: `HealthRollup.Summarize`, `Freshness`, `StatusText.Render` (plain text) |
 
-| Project | Contents | Package references |
-|---|---|---|
-| `Cdax.Status.Abstractions` | `HealthState` words, `HealthCheck`, `HealthSummary`, `QueueDepth`, `StatusView`, `IHealthSource`, `IQueueDepthSource` | none |
-| `Cdax.Status` | `HealthRollup.Summarize` (overall state), `StatusText.Render` / `Uptime` / `Clean` (plain text) | none |
-| `tests/Cdax.Status.Tests` | xUnit v3 tests, in-memory only | `xunit.v3.mtp-v2` (test host) |
-| `samples/Cdax.Status.Sample` | console consumer that references only the library | none |
+Install with `dotnet add package Cdax.Status` (it brings `Cdax.Status.Abstractions`).
 
-## Rules the library keeps
+## Usage
 
-- **Rollup.** No checks is `unknown`, never `healthy`. Any `failing` check makes the whole `failing`. Otherwise any `degraded` or `unknown` check makes it `degraded`. Otherwise `healthy`.
-- **Text is data.** `StatusText.Clean` turns control characters into `?`, so text from outside cannot move the cursor or recolour a terminal.
-- **No secrets.** Records carry names, states, counts and short details. Callers must keep exception text and connection details out of `Detail`.
+Combine checks into an overall state:
 
-## Stays in the host (providers)
+```csharp
+using Cdax.Status;
 
-These are not part of the library:
+var checks = new List<HealthCheck>
+{
+    new("database", HealthState.Healthy, null),
+    new("queue", HealthState.Degraded, "backlog growing"),
+};
 
-- Anything that reads a database, a queue, a gateway or a group chat log (for example Bazaar's `PostgresStatusFactsSource`).
-- Host-specific checks such as "agents", "gateway" and "gc-log" with their thresholds.
-- HTTP endpoints, admin cookies and JSON envelopes (Bazaar's `StatusEndpoints`, `StatusClient`, `StatusJson`).
+HealthSummary summary = HealthRollup.Summarize(checks);
+// summary.State == HealthState.Degraded
+```
 
-## Not extracted yet
+The rule: no checks gives `unknown`, never `healthy`. Any `failing` check makes the whole `failing`. Otherwise any `degraded` or `unknown` check makes it `degraded`. Otherwise it is `healthy`.
 
-- Stale-snapshot rule ("stale means unknown", Bazaar doc 77 section 7.2). Doc 77 is PROPOSED, so it is not in this library.
-- An `AddCdaxStatus` service-collection adapter (doc 85 rule P-04). The core works without a container.
+Do not show an old reading as current. A reading past its valid-until time becomes `unknown`:
 
-## Build
+```csharp
+string shown = Freshness.Effective(summary.State, validUntil: DateTimeOffset.UtcNow.AddSeconds(30), now: DateTimeOffset.UtcNow);
+```
 
-Targets .NET 11 only. The SDK is pinned in `global.json`. Central package management is on, and warnings are errors.
+Render a status view as plain text:
+
+```csharp
+var view = new StatusView(
+    DisplayName: "Ledger service",
+    Version: "1.2.0",
+    Codename: null,
+    StartedAt: DateTimeOffset.UtcNow.AddHours(-2),
+    UptimeSeconds: 7200,
+    InfoLines: ["runtime: .NET 11"],
+    Queues: [new QueueDepth("jobs", 4)],
+    Health: summary);
+
+Console.Write(StatusText.Render(view, infoHeading: "Host"));
+```
+
+`StatusText` replaces control characters in any text from outside with `?`, so server text cannot move the cursor or recolour a terminal.
+
+Let a host collect its checks from several places:
+
+```csharp
+public sealed class DatabaseHealth : IHealthSource
+{
+    public Task<IReadOnlyList<HealthCheck>> GetAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<HealthCheck>>([new HealthCheck("database", HealthState.Healthy, null)]);
+}
+```
+
+A source should report an ordinary failure as a `failing` check, not as a thrown exception. Exception text must not reach `Detail`.
+
+## Scope
+
+In the library:
+
+- Contracts and pure logic only, with no storage, transport, clock or DI container. Pass the time in.
+- Freshness rule for readings (stale means unknown).
+
+Not in the library, by design:
+
+- Any data reader (database, queue, gateway, group chat) or host check with its own thresholds.
+- HTTP endpoints, authentication, JSON envelopes and service hosting.
+- A service-collection adapter. The core works without a container.
+- Public status pages, incident publishing and component uptime. Those are design items in the consuming programs and are not decided here.
+
+## Build and test
 
 ```
 dotnet build Cdax.Status.slnx -c Release
@@ -44,3 +92,4 @@ dotnet test tests/Cdax.Status.Tests -c Release
 dotnet format Cdax.Status.slnx --verify-no-changes
 ```
 
+Public types have XML documentation, and missing documentation is an error in the library projects (CS1591).

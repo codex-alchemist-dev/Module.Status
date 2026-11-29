@@ -1,12 +1,15 @@
 namespace Cdax.Status;
 
-/// <summary>Combines check states into one overall state. Pure: same input, same output.</summary>
+/// <summary>Combines check states into one overall state. Pure: the same input always gives the same output.</summary>
 public static class HealthRollup
 {
     /// <summary>
-    /// No checks means <c>unknown</c>, never a made-up <c>healthy</c>. Any failing check fails the whole; otherwise any
-    /// degraded or unknown check degrades it; otherwise it is healthy.
+    /// Combines the checks into one summary. No checks gives <see cref="HealthState.Unknown"/>, never a made-up healthy.
+    /// Any failing check makes the whole failing. Otherwise any degraded or unknown check makes it degraded. Otherwise it is healthy.
     /// </summary>
+    /// <param name="checks">The checks to combine. Must not be null.</param>
+    /// <returns>A summary holding the same checks, in the same order.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="checks"/> is null.</exception>
     public static HealthSummary Summarize(IReadOnlyList<HealthCheck> checks)
     {
         ArgumentNullException.ThrowIfNull(checks);
