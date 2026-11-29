@@ -25,7 +25,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v4
+      - id: setup
+        uses: actions/setup-dotnet@v4
+        # On the advisory preview row, a missing preview SDK skips the remaining steps instead of failing the job.
+        continue-on-error: ${{ matrix.advisory }}
         with:
           dotnet-version: ${{ matrix.sdk }}
           dotnet-quality: ${{ matrix.quality }}
@@ -41,9 +44,11 @@ jobs:
           EOF
 
       - name: Build
+        if: matrix.advisory == false || steps.setup.outcome == 'success'
         run: dotnet build Cdax.Status.slnx -c Release -p:TargetFrameworks=${{ matrix.tfm }} ${{ matrix.extra }}
 
       - name: Test
+        if: matrix.advisory == false || steps.setup.outcome == 'success'
         run: dotnet test tests/Cdax.Status.Tests -c Release -p:TargetFrameworks=${{ matrix.tfm }} ${{ matrix.extra }}
 
       - name: Format check (.NET 11 row only)
