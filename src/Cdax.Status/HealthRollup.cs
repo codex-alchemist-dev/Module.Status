@@ -1,4 +1,4 @@
-namespace Module.Status;
+namespace Cdax.Status;
 
 /// <summary>Combines check states into one overall state. Pure: same input, same output.</summary>
 public static class HealthRollup

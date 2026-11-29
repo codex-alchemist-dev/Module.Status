@@ -1,4 +1,4 @@
-namespace Module.Status;
+namespace Cdax.Status;
 
 // Contracts only. No Bazaar, company, group-chat or agent vocabulary (doc 85 rule P-01). Records carry no secret.
 

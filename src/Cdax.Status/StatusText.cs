@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Module.Status;
+namespace Cdax.Status;
 
 /// <summary>Draws a <see cref="StatusView"/> as plain text. No colour codes, so a snapshot test can pin the output.</summary>
 public static class StatusText

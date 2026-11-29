@@ -6,6 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- A consumer outside any host: references only the library's package surface (doc 85 rule P-06). -->
-    <ProjectReference Include="..\..\src\Module.Status\Module.Status.csproj" />
+    <ProjectReference Include="..\..\src\Cdax.Status\Cdax.Status.csproj" />
   </ItemGroup>
 </Project>

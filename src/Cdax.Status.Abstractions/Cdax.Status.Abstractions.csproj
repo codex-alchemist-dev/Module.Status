@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>Cdax.Status.Abstractions</PackageId>
+    <Description>Contracts for the Cdax.Status health and status view: health checks, summaries, queue depths and source ports. No dependencies.</Description>
+  </PropertyGroup>
+</Project>

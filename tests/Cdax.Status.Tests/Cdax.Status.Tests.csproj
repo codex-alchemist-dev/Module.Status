@@ -13,6 +13,6 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Module.Status\Module.Status.csproj" />
+    <ProjectReference Include="..\..\src\Cdax.Status\Cdax.Status.csproj" />
   </ItemGroup>
 </Project>

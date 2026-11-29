@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Cdax.Status</PackageId>
+    <Description>Health rollup and plain-text status rendering for Cdax.Status. Pure logic over the abstractions; no dependencies.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cdax.Status.Abstractions\Cdax.Status.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cdax.Status.Tests" />
+  </ItemGroup>
+</Project>

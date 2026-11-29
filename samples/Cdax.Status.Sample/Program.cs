@@ -1,4 +1,4 @@
-using Module.Status;
+using Cdax.Status;
 
 // A small consumer with no host: it builds a status view from plain values and prints it.
 var checks = new List<HealthCheck>

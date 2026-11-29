@@ -1,6 +1,6 @@
-using Module.Status;
+using Cdax.Status;
 
-namespace Module.Status.Tests;
+namespace Cdax.Status.Tests;
 
 public sealed class HealthRollupTests
 {
