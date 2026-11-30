@@ -2,7 +2,7 @@
 
 Health and status vocabulary for .NET hosts: named health checks, one overall state, a staleness rule, queue depths, and a plain-text status view. Part of the CDAX shared libraries (`Cdax.*` namespaces). No providers: a host supplies its own data sources.
 
-- Targets: .NET 10 (LTS) and .NET 11 (stable). .NET 12 (preview) is built when the preview SDK is present (`IncludeNet12=true`), as an advisory CI job. The repository `global.json` pins the .NET 11 SDK.
+- Targets: .NET 11 (current stable). The .NET 12 preview is built when the preview SDK is present (`IncludeNet12=true`), as an advisory CI job. The repository `global.json` pins the .NET 11 SDK.
 - Dependencies: none. The library uses only the .NET base library.
 - Licence: AGPL-3.0-only (see `LICENSE`). Copyright The Bazaar Authors.
 
