@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Test host only. The shipped library has no package references (doc 85 rule P-03). Same pin as Bazaar. -->
-    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>
 </Project>
